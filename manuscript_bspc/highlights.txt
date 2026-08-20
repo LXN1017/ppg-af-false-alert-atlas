@@ -1,0 +1,5 @@
+- Event-level formulation replaces correlated AF false-positive windows with clinically meaningful alert episodes.
+- A multimodal temporal model assigns calibrated, non-exclusive false-alert mechanism probabilities.
+- Negative controls and paired counterfactual perturbations challenge each candidate error pathway.
+- Mitigation is compared at fixed AF event sensitivity with coverage and rejected-AF safeguards.
+- The framework retains ECG confirmation and does not treat PPG as a diagnostic replacement.

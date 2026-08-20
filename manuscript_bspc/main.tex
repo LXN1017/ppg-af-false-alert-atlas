@@ -1,0 +1,617 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\journal{Biomedical Signal Processing and Control}
+\biboptions{sort&compress}
+
+\newif\ifdraft
+\drafttrue
+\newcommand{\pending}[1]{\ifdraft\textcolor{red}{[Pending: #1]}\fi}
+\newcommand{\codeurl}{https://github.com/LXN1017/ppg-af-false-alert-atlas}
+\newcommand{\methodname}{MOSAIC-AF}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{3em}
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Mechanism-resolved modelling of false-positive atrial fibrillation alerts in wearable photoplethysmography: An ECG-referenced framework}
+
+\author[inst1]{First Author}
+\author[inst1]{Second Author}
+\author[inst2]{Senior Author\corref{cor1}}
+\cortext[cor1]{Corresponding author. Email: \pending{insert corresponding-author email}.}
+\address[inst1]{\pending{Department, institution, city, country}}
+\address[inst2]{\pending{Department, institution, city, country}}
+
+\begin{abstract}
+Wearable photoplethysmography (PPG) enables long-term atrial fibrillation (AF)
+screening, but false alerts are not a single signal-quality problem. Premature
+contractions, regular tachycardia, pulse deficit, motion, acquisition instability,
+signal-processing artefacts, and calibration shift can produce overlapping error
+pathways. Conventional window-level accuracy aggregates these pathways and provides
+limited guidance for reducing alert burden safely. We propose \methodname{}
+(Mechanism-Oriented Signal Attribution with Interpretable Controls for AF), an
+electrocardiogram (ECG)-referenced framework that converts windows from a frozen AF
+detector into alert episodes, constructs multimodal episode representations from PPG,
+accelerometry, signal quality, and acquisition context, and estimates calibrated,
+non-exclusive mechanism probabilities using a multi-label temporal model. Candidate
+mechanisms are tested with pre-specified negative controls and paired counterfactual
+perturbations rather than inferred from association alone. A mechanism-aware routing
+policy is then evaluated by false alerts per 24 h at a fixed AF event sensitivity,
+with coverage, rejected-AF fraction, and subject-level harm as safety endpoints. The
+planned evaluation uses participant-disjoint splits, at least two frozen AF detectors,
+and cross-dataset validation. \pending{Insert verified cohort sizes, event counts,
+attribution performance, paired control effects, and mitigation results after the
+registered analysis is complete.} This formulation positions false-alert analysis as
+a biomedical signal-processing and reliability problem while retaining ECG
+confirmation as the clinical reference.
+\end{abstract}
+
+\begin{keyword}
+atrial fibrillation \sep photoplethysmography \sep wearable monitoring \sep
+false-positive alert \sep multi-label learning \sep counterfactual analysis
+\end{keyword}
+
+\end{frontmatter}
+
+\ifdraft
+\noindent\fcolorbox{red}{white}{\parbox{0.96\textwidth}{\textbf{Development draft.}
+No verified experimental result is currently available in this repository. Red
+placeholders and layout-only quantitative figures must be replaced before
+submission. The framework figure is a genuine method schematic; Figs.~2--4 contain
+no synthetic values.}}
+\vspace{1em}
+\fi
+
+\section{Introduction}
+\label{sec:introduction}
+
+Wearable PPG records peripheral blood-volume changes with low power and unobtrusive
+hardware, making it attractive for longitudinal cardiovascular monitoring
+\cite{charlton2022review}. Irregular pulse intervals derived from PPG can support AF
+screening in wrist-worn and mobile systems \cite{solosenko2019,bonomi2018,proesmans2019}.
+However, a PPG alert is not an ECG diagnosis. Ectopic beats, pulse deficit, movement,
+contact variation, peak-detection errors, and device-dependent calibration can all
+perturb the optical pulse sequence. Frequent premature contractions are a documented
+challenge for PPG-based AF detection \cite{bacevicius2022}, while wearable optical
+measurements are sensitive to participant and acquisition factors
+\cite{bent2020}. False alerts can also reduce confidence in symptom management and
+perceived well-being \cite{tran2023}.
+
+Most AF studies report sensitivity, specificity, or area under the receiver-operating
+characteristic curve at the window level. These metrics answer whether a detector
+separates labelled windows, but not why a continuous monitoring system generates an
+actionable false alert. A false-positive alert can contain many correlated windows,
+and several mechanisms can coexist in one episode. Treating each window as an
+independent error inflates the apparent sample size. Assigning one mutually exclusive
+cause hides combinations such as premature ventricular contractions with motion.
+Finally, a global signal-quality gate may lower the alert count simply by rejecting
+hard segments; without coverage and rejected-AF reporting, this improvement is not
+interpretable as safer monitoring.
+
+We address this gap as a signal-processing and model-reliability problem. The central
+hypothesis is that false PPG AF alerts can be represented as overlapping, observable
+error pathways and that pathway-specific evidence can support safer mitigation than a
+single quality threshold. We therefore propose \methodname{}, an event-level framework
+with four linked components: (i) ECG-referenced alert construction from a frozen AF
+detector; (ii) a temporal multi-label model for mechanism attribution; (iii)
+pre-specified negative controls and counterfactual perturbations that challenge each
+candidate pathway; and (iv) a mechanism-aware routing policy evaluated at fixed AF
+event sensitivity.
+
+The contributions are as follows:
+\begin{itemize}
+    \item an alert-episode formulation that preserves temporal dependence and
+    distinguishes false-positive, true-positive, and unadjudicable events;
+    \item a multimodal temporal attribution model that retains overlapping rhythm,
+    physiology, acquisition, processing, and calibration labels and supports
+    calibrated abstention;
+    \item a mechanism-to-control matrix that tests whether targeted perturbations
+    attenuate the frozen detector response while preserving pre-specified signal
+    properties; and
+    \item a reliability-constrained evaluation in which false-alert reduction is
+    reported at a fixed AF event sensitivity together with coverage, rejected AF,
+    and subject-level harm.
+\end{itemize}
+
+The paper does not claim that PPG alone identifies the physiological cause of an
+alert. Mechanism labels that require rhythm diagnosis use synchronized ECG, and
+low-amplitude PPG is described only as a candidate low-perfusion state unless direct
+haemodynamic evidence is available. The proposed outputs are explanations and routing
+signals for an AF screening pipeline; diagnostic confirmation remains ECG based.
+
+\section{Related work}
+\label{sec:related}
+
+\subsection{PPG-based AF screening}
+
+PPG AF detectors commonly use pulse-interval irregularity, morphology, or learned
+waveform representations. Both wearable and phone-based studies have demonstrated the
+feasibility of optical AF screening \cite{solosenko2019,bonomi2018,proesmans2019}.
+These studies establish the diagnostic-screening context, but their primary endpoints
+do not decompose the mechanisms of false alert episodes. A method that reduces false
+alarms with learned features has also been investigated in ECG monitoring
+\cite{taji2018}; the present work instead focuses on optical-pulse error pathways and
+uses ECG as the reference rather than the measured input at deployment.
+
+\subsection{Signal quality, motion, and beat detection}
+
+PPG measurements depend on optical coupling, tissue perfusion, motion, and signal
+processing. Hardware and multichannel design can improve measurement robustness
+\cite{budidha2018}, and accelerometer-assisted fusion can suppress motion artefact
+\cite{nabavi2020}. Open-source beat detectors nevertheless show context-dependent
+errors \cite{charlton2022beats}. These observations motivate quality and acquisition
+features in the proposed episode representation. They do not justify labelling every
+false alert as motion artefact: synchronized controls are needed to distinguish
+movement from accompanying physiological changes.
+
+\subsection{From error association to mechanism-resolved reliability}
+
+An observed association between a candidate factor and an AF score can result from
+heart rate, activity, participant identity, or device effects. The proposed analysis
+therefore pairs every candidate mechanism with a positive comparison, a negative
+control, and a transformation-fidelity check. Uncertainty is treated as a property of
+the model output and the evidence chain, not as a substitute for mechanism validation
+\cite{alosman2021}. Unlike a single signal-quality index, the framework retains
+unresolved events and quantifies whether mitigation transfers across frozen detectors
+and datasets.
+
+\section{Problem formulation}
+\label{sec:problem}
+
+Let participant $i$ have synchronized PPG $x_i(t)$, accelerometry $a_i(t)$, and ECG
+reference $r_i(t)$. Optional acquisition channels, such as contact pressure,
+ambient-light indicators, arterial blood pressure, or perfusion measurements, are
+denoted by $c_i(t)$. A pre-trained AF detector $f_\theta$, frozen before error
+attribution, maps a PPG window $W_{ik}$ to an AF score
+\begin{equation}
+    s_{ik}=f_\theta(W_{ik}), \qquad s_{ik}\in[0,1].
+    \label{eq:base}
+\end{equation}
+Detector parameters, preprocessing, and the initial alert threshold are fixed using
+training and validation data only.
+
+Adjacent positive windows are merged chronologically using a pre-registered maximum
+gap $d_{\mathrm{merge}}$ and minimum event duration $d_{\min}$. The resulting alert
+episode $E_{ij}$ spans $[t^{\mathrm{start}}_{ij},t^{\mathrm{end}}_{ij}]$. Synchronized
+ECG assigns one of three event-reference states:
+\begin{equation}
+ y^{\mathrm{ECG}}_{ij}\in\{\mathrm{AF},\mathrm{nonAF},\mathrm{unadjudicable}\}.
+ \label{eq:reference}
+\end{equation}
+An alert is false positive when the evaluable episode fails the pre-specified ECG AF
+criterion. Missing ECG, unresolved label conflict, or excessive synchronization error
+produces an unadjudicable event rather than a negative label.
+
+For each false-positive episode, the target is a vector of non-exclusive mechanism
+labels
+\begin{equation}
+ \mathbf{z}_{ij}=[z_{ij1},\ldots,z_{ijH}]\in\{0,1,\varnothing\}^{H},
+ \label{eq:multilabel}
+\end{equation}
+where $\varnothing$ denotes an unavailable or unresolved mechanism annotation. The
+candidate set covers ECG-confirmed rhythm confusion, pulse deficit or candidate
+low-perfusion states, motion and acquisition instability, processing artefacts,
+calibration shift, and label or synchronization conflict. The model must not force
+$\sum_h z_{ijh}=1$.
+
+\section{Proposed method}
+\label{sec:method}
+
+\subsection{Framework overview}
+
+Figure~\ref{fig:framework} shows the complete analysis. The base detector produces
+chronological alert episodes. An episode encoder constructs a representation from
+PPG rhythm and morphology, accelerometry and signal-quality trajectories, and
+acquisition context. A multi-label head estimates mechanism probabilities and an
+abstention score. Candidate pathways are challenged with paired controls before they
+are used in a mitigation policy. The final comparison matches AF event sensitivity
+and reports coverage and harm, preventing rejection from being counted as a free
+improvement.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig1_framework.pdf}
+    \caption{\textbf{Overview of the ECG-referenced mechanism-resolved framework.}
+    \textbf{a}, A frozen PPG AF detector produces chronological alert episodes that
+    are adjudicated with synchronized ECG. \textbf{b}, The episode encoder combines
+    PPG, accelerometry, signal-quality, and context trajectories; the attribution
+    model returns non-exclusive mechanism probabilities and can abstain. \textbf{c},
+    Pre-specified counterfactual perturbations and negative controls test candidate
+    pathways using paired detector responses and fidelity checks. \textbf{d}, A
+    mechanism-aware policy is assessed by false alerts per 24 h at fixed AF event
+    sensitivity, with coverage, rejected AF, and participant-level harm as safety
+    endpoints. ECG is used as reference evidence, not as an input to the deployable
+    PPG model.}
+    \label{fig:framework}
+\end{figure}
+
+\subsection{Multimodal episode representation}
+
+Each episode is divided into $L$ temporally ordered patches. The PPG branch encodes
+the detrended waveform and beat-centred morphology with a one-dimensional residual
+encoder. A parallel rhythm branch encodes pulse intervals, beat-detection confidence,
+missing pulses, and local regularity. The acquisition branch encodes triaxial
+accelerometer magnitude, PPG--accelerometer spectral coupling, saturation,
+missingness, filter-boundary flags, and available contact channels. Features that are
+not supported by a dataset are masked rather than assigned a normal value.
+
+For patch $\ell$, the branch embeddings are concatenated with a modality mask and
+relative time encoding:
+\begin{equation}
+ \mathbf{e}_{ij\ell}=\left[
+ \mathbf{e}^{\mathrm{wave}}_{ij\ell}\Vert
+ \mathbf{e}^{\mathrm{rhythm}}_{ij\ell}\Vert
+ \mathbf{e}^{\mathrm{acq}}_{ij\ell}\Vert
+ \mathbf{m}_{ij\ell}\Vert
+ \mathbf{p}_{\ell}\right].
+ \label{eq:patch}
+\end{equation}
+A temporal encoder with masked self-attention produces contextual states
+$\mathbf{h}_{ij\ell}$. Attention pooling yields the episode representation
+\begin{equation}
+ \mathbf{v}_{ij}=\sum_{\ell=1}^{L}\alpha_{ij\ell}\mathbf{h}_{ij\ell},\quad
+ \alpha_{ij\ell}=\frac{\exp(q^{\top}\mathbf{h}_{ij\ell})}
+ {\sum_{u=1}^{L}\exp(q^{\top}\mathbf{h}_{iju})}.
+ \label{eq:pool}
+\end{equation}
+The model therefore preserves within-episode evolution instead of averaging all
+windows into one vector. \pending{Specify patch duration, encoder width, attention
+layers, regularisation, optimiser, and training schedule from the final code.}
+
+\subsection{Calibrated multi-label mechanism attribution}
+
+For mechanism $h$, an independent sigmoid head estimates
+\begin{equation}
+ \widehat{\pi}_{ijh}=\sigma(g_{\phi,h}(\mathbf{v}_{ij})),
+ \label{eq:head}
+\end{equation}
+where $\widehat{\pi}_{ijh}$ is an attribution probability, not the probability of a
+unique biological cause. The primary supervised objective is masked, class-weighted
+binary cross-entropy:
+\begin{equation}
+ \mathcal{L}_{\mathrm{attr}}=-\sum_{i,j,h}m_{ijh}w_h
+ \left[z_{ijh}\log\widehat{\pi}_{ijh}+
+ (1-z_{ijh})\log(1-\widehat{\pi}_{ijh})\right],
+ \label{eq:loss}
+\end{equation}
+where $m_{ijh}=0$ for unresolved labels. Probabilities are calibrated on participant-
+disjoint validation data using \pending{pre-specify temperature scaling, isotonic
+regression, or another calibration method}. The model abstains when calibration
+uncertainty exceeds a validation-set threshold or required modalities are absent.
+Abstention creates an unresolved output and is not recoded as a negative mechanism.
+
+Mechanism annotations follow evidence tiers. ECG-confirmed PAC, PVC, or regular
+tachycardia can receive a confirmed rhythm label. Pulse deficit requires an ECG beat
+without a temporally matched PPG pulse after synchronization checks. Low PPG amplitude
+without haemodynamic or pulse-detectability evidence remains a candidate
+low-perfusion label. Wear instability is confirmed only with contact, ambient-light,
+or controlled strap evidence; otherwise it is reported as a candidate acquisition
+phenotype.
+
+\subsection{Counterfactual perturbations and negative controls}
+\label{sec:controls}
+
+For a candidate pathway $h$, transformation $T_h$ is applied to an observed episode
+while retaining the frozen detector. The paired detector response is
+\begin{equation}
+ \Delta_{ijh}=S(E_{ij})-S(T_h(E_{ij})),
+ \label{eq:counterfactual}
+\end{equation}
+where $S(\cdot)$ aggregates window scores over an episode. A positive $\Delta_{ijh}$
+supports detector sensitivity to the transformed component only when the
+transformation passes its fidelity criteria. It is not, by itself, evidence of a
+physiological causal effect.
+
+The pre-specified experiments include: circular time-shifting of accelerometry to
+break synchronous motion coupling; interval regularisation while preserving pulse
+morphology; stable-template replacement while preserving pulse timing; amplitude
+scaling as a negative control for low-perfusion claims; exclusion of filtering and
+imputation boundaries; and within-participant, within-block label permutation for
+shortcut tests. Every transformation uses the same participant, episode,
+preprocessing, and frozen detector as its paired observation. Fidelity metrics are
+mechanism specific, including retained heart rate, interval distribution, waveform
+correlation, spectral energy, and missingness. Controls and acceptance limits are
+locked before viewing the primary contrasts.
+
+\subsection{Mechanism-aware routing and mitigation}
+
+The mitigation layer does not replace the AF detector. It combines the frozen AF
+score, calibrated mechanism probabilities, and abstention state to route an episode
+to one of three actions: retain the PPG alert, request repeat acquisition, or request
+ECG confirmation with a mechanism flag. A validation-fitted policy $\rho_\psi$ is
+written as
+\begin{equation}
+ A_{ij}=\rho_\psi\left(S(E_{ij}),\widehat{\boldsymbol{\pi}}_{ij},
+ u_{ij}\right),
+ \label{eq:policy}
+\end{equation}
+where $u_{ij}$ summarizes calibration and modality uncertainty. Policy parameters and
+the operating threshold are selected only on training and validation participants.
+The principal comparison matches AF event sensitivity to the frozen detector within a
+pre-specified tolerance. A mechanism flag cannot independently establish a diagnosis,
+and rhythm-confusion events are not silently discarded when coexisting AF cannot be
+excluded.
+
+\section{Experimental protocol}
+\label{sec:experiments}
+
+\subsection{Data eligibility and audit}
+
+Eligible primary datasets must contain raw wearable or contact PPG, synchronized ECG
+reference, stable participant identifiers, and a time axis sufficient for alert-event
+construction. Accelerometry is required for the motion analysis. Continuous wear time
+is required to report false alerts per 24 h. Datasets without ECG may be used only for
+quality controls or representation pretraining and cannot establish AF false-positive
+labels. The audit records device, body site, sampling rate, acquisition context,
+signal missingness, ECG label provenance, synchronization procedure, and participant
+overlap.
+
+\begin{table}[H]
+\centering
+\caption{Planned dataset audit and analytical roles. Only datasets passing the stated
+eligibility checks enter the corresponding analysis.}
+\label{tab:data}
+\scriptsize
+\begin{tabular}{L{0.13\textwidth}L{0.15\textwidth}L{0.17\textwidth}L{0.16\textwidth}L{0.17\textwidth}}
+\toprule
+Dataset & Required channels & ECG reference & Continuous time & Analytical role \\
+\midrule
+\pending{Cohort A} & PPG, ECG, ACC & \pending{source and granularity} & \pending{hours and gaps} & Primary event analysis \\
+\pending{Cohort B} & PPG, ECG, \pending{ACC} & \pending{source and granularity} & \pending{hours and gaps} & External validation \\
+\pending{Control set} & PPG, \pending{ACC} & Not required for quality-only role & \pending{availability} & Negative control or pretraining \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reference labelling and episode adjudication}
+
+AF, PAC, PVC, and other rhythms are derived from synchronized ECG using
+\pending{state annotation source and reviewer procedure}. The episode-level AF rule,
+boundary tolerance, minimum ECG coverage, and conflict-resolution process are fixed
+before model evaluation. Two reviewers independently adjudicate a stratified sample
+of false-positive episodes and report mechanism-wise agreement; disagreements are
+resolved by \pending{consensus or third reviewer}. The adjudication interface permits
+multiple labels and an unresolved state. No window from the same participant appears
+in more than one outer split.
+
+\subsection{Preprocessing and frozen AF detectors}
+
+PPG is processed with \pending{specify filtering, resampling, normalization, beat
+detection, and boundary handling}. Normalization parameters are learned within each
+training split. Synchronization offsets are estimated without using test labels and
+are audited against ECG--PPG beat timing. At least two base AF detectors with distinct
+inductive biases are trained or obtained before attribution: \pending{name interval-
+based detector} and \pending{name waveform-based detector}. Their weights,
+preprocessing, and decision thresholds remain frozen throughout attribution and
+counterfactual testing.
+
+\subsection{Comparators and ablations}
+
+The mitigation policy is compared with: (i) the frozen AF detector without rejection;
+(ii) a global signal-quality gate; (iii) a motion-aware gate; and (iv) confidence-based
+abstention without mechanism labels. Ablations remove the rhythm branch, morphology
+branch, accelerometry, acquisition context, counterfactual-consistency term, and
+calibration step. A single-label version tests the cost of forcing mutually exclusive
+causes. The same outer splits and AF-sensitivity target are used for every comparison.
+
+\subsection{Evaluation endpoints}
+
+The primary system endpoint is the paired change in false alerts per 24 h at a fixed
+AF event sensitivity. Secondary system endpoints are subject-macro false-alert burden,
+coverage, rejected-AF fraction, harmed-subject fraction, and the worst participant
+performance quantile. Attribution endpoints include per-mechanism average precision,
+macro-F1, calibration error, Brier score, label coverage, and the proportion of
+unresolved events. Because labels overlap, attribution proportions are not expected to
+sum to one.
+
+Counterfactual endpoints are paired changes in frozen-detector score and alert status,
+reported together with transformation fidelity. A supported pathway requires a
+pre-specified direction in the candidate-mechanism contrast and attenuation or absence
+under its negative control. Cross-dataset and cross-detector analyses report
+heterogeneity rather than only a pooled estimate.
+
+\subsection{Data splitting and statistical analysis}
+
+Outer splits are participant disjoint. Episode construction is chronological, and no
+normalization, calibration, threshold selection, or counterfactual parameter is fitted
+on the outer test set. \pending{Specify the number of folds or held-out cohorts and the
+number of training seeds.} Confidence intervals use participant-clustered bootstrap or
+a hierarchical model with participant as the sampling unit. Paired control effects are
+estimated within episode and aggregated within participant before group inference.
+Multiplicity across pre-specified mechanism tests is controlled using
+\pending{Holm or false-discovery-rate correction}. Effect sizes and intervals are
+reported even when a null-hypothesis test is not significant.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Cohort and alert-episode audit}
+
+\pending{Report the number of participants, monitoring hours, ECG-confirmed AF and
+non-AF duration, alert episodes, unadjudicable episodes, missing channels, and dataset
+exclusions. Provide a flow diagram if exclusions are material. Do not report false
+alerts per 24 h for datasets without continuous wear time.}
+
+\subsection{Attribution and pathway controls}
+
+Figure~\ref{fig:attribution} is wired to the verified result schema. The final figure
+will report overlapping mechanism attribution and paired candidate-versus-control
+effects. \pending{Report mechanism-wise sample sizes, average precision, macro-F1,
+calibration, confidence intervals, multiplicity correction, and the unresolved-event
+fraction. Interpret attenuation as evidence about model sensitivity to an observable
+pathway, not proof of physiological causality.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig2_attribution.pdf}
+    \caption{\textbf{Mechanism attribution and paired control analysis.}
+    \textbf{a}, Planned display of non-exclusive mechanism attribution proportions
+    with participant-clustered 95\% confidence intervals. \textbf{b}, Planned paired
+    changes in frozen AF score for candidate-mechanism contrasts and matched negative
+    controls. The current panels are layout-only previews: no synthetic result is
+    plotted. Replace them by running the Python figure script after the verified
+    \texttt{mechanism\_attribution.csv} file exists. The final caption must specify
+    participants, episodes per mechanism, fold or seed count, interval method, test,
+    multiplicity correction, and source-data file.}
+    \label{fig:attribution}
+\end{figure}
+
+\subsection{False-alert mitigation at fixed AF sensitivity}
+
+Figure~\ref{fig:mitigation} will compare all policies at the validation-selected
+fixed-sensitivity target. \pending{Report the target and achieved AF event sensitivity,
+false alerts per 24 h with participant-clustered intervals, coverage, rejected AF,
+harmed-participant fraction, and worst-quantile performance. A lower alert burden is
+not a benefit if it is explained by disproportionate rejection or AF loss.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig3_mitigation.pdf}
+    \caption{\textbf{Reliability-constrained false-alert mitigation.}
+    \textbf{a}, Planned operating-point comparison of AF event sensitivity and false
+    alerts per 24 h. \textbf{b}, Planned false-alert burden with participant-clustered
+    95\% confidence intervals. \textbf{c}, Planned coverage, rejected-AF fraction, and
+    harmed-participant fraction. The current panels are layout-only previews and
+    contain no synthetic result. Run the Python figure script after the verified
+    \texttt{mitigation.csv} file exists. The final caption must define wear-time
+    denominators, participant count, fold or seed count, interval method, fixed-
+    sensitivity tolerance, and source-data file.}
+    \label{fig:mitigation}
+\end{figure}
+
+\subsection{Cross-dataset and cross-detector robustness}
+
+The robustness analysis tests whether false-alert reduction depends on one device,
+dataset, or base detector. \pending{Report every dataset--detector cell, interval,
+heterogeneity estimate, and any failure to meet the AF-sensitivity constraint. Avoid a
+pooled conclusion when effects change direction.}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig4_robustness.pdf}
+    \caption{\textbf{Cross-dataset and cross-detector robustness.}
+    \textbf{a}, Planned dataset-wise false-alert-rate reduction for each frozen AF
+    detector. \textbf{b}, Planned detector-wise consistency summary. The current
+    panels are layout-only previews and contain no synthetic result. Run the Python
+    figure script after the verified \texttt{robustness.csv} file exists. The final
+    caption must identify datasets, participants, detector versions, uncertainty
+    intervals, aggregation rule, and source-data file.}
+    \label{fig:robustness}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+The proposed framework changes the target of AF false-alert research from a second
+window classifier to an event-level reliability analysis. This distinction matters in
+continuous monitoring: a cluster of correlated positive windows is one user-facing
+alert, and one alert can have several plausible pathways. The multi-label formulation
+retains this overlap, while the unresolved state prevents weak evidence from being
+converted into a confident cause.
+
+The second design choice is to separate attribution from validation. Saliency or a
+high mechanism probability can reveal a model association but does not establish that
+the candidate pathway generated the alert. Paired counterfactuals and negative
+controls test whether the frozen AF score responds selectively to an observable signal
+component. Their interpretation remains bounded by transformation fidelity. For
+example, interval regularisation may reduce an AF score because the detector uses
+irregularity, but it cannot determine whether the original irregularity arose from a
+specific cardiac mechanism unless ECG supports that label.
+
+The mitigation endpoint is intentionally stricter than a reduction in false-positive
+windows. A global quality gate can appear effective by rejecting difficult data. By
+matching AF event sensitivity and jointly reporting coverage, rejected AF, and
+participant-level harm, the evaluation distinguishes selective suppression from a
+useful reliability improvement. Mechanism-aware routing may also support different
+actions: reacquisition can be appropriate for acquisition instability, whereas a
+rhythm-confusion flag should prompt ECG review rather than automatic dismissal.
+
+Several limitations are expected. First, direct evidence for contact instability or
+perfusion may be absent from public datasets; such states must remain candidates.
+Second, ECG rhythm labels and PPG--ECG synchronization can be imperfect, motivating an
+unadjudicable category and boundary-sensitivity analysis. Third, counterfactual signal
+transformations can introduce artefacts and cannot reproduce a physiological
+intervention. Fourth, the mechanism taxonomy may not transfer unchanged across
+devices or clinical settings. Finally, a retrospective reduction in false-alert
+burden does not establish prospective clinical utility; a locked external and then
+prospective evaluation is required.
+
+If supported by the final experiments, the framework would provide a practical path
+from detector performance to error-pathway engineering. It could reveal whether a new
+method improves because it handles ectopy, motion, acquisition instability, or
+calibration, and whether that improvement is consistent across participants. This
+evidence is more actionable for biomedical signal-processing system design than a
+single pooled specificity value.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We formulated wearable PPG AF false alerts as ECG-referenced, temporally aggregated,
+multi-mechanism events. \methodname{} combines multimodal episode encoding,
+calibrated multi-label attribution, targeted pathway controls, and
+reliability-constrained mitigation. The evaluation is designed around false alerts per
+24 h at fixed AF event sensitivity, with coverage and participant-level safety made
+explicit. \pending{Replace this sentence with the verified principal numerical result
+and bounded conclusion.} The framework is intended to explain and reduce screening
+errors; it does not convert PPG into an ECG-equivalent diagnostic test.
+
+\section*{Code availability}
+
+The current audit-ready scaffold contains the protocol, result-table schemas, and
+Python figure-generation workflow and is prepared for release in the
+\href{\codeurl}{project GitHub repository}. \pending{Before submission, add the locked
+model-training, inference, counterfactual-analysis, and statistical-inference code;
+create a versioned archival release; and report the manuscript commit identifier.}
+
+\section*{Data availability}
+
+No raw participant data are distributed with the current code scaffold. The final
+statement will identify each source dataset, version, access route, licence, and any
+restrictions on ECG-linked wearable data. Derived, non-identifying source tables for
+the manuscript figures should be deposited with the versioned code release where
+permitted. \pending{Insert dataset accessions and repository links after the audited
+cohort is locked.}
+
+\section*{Ethics statement}
+
+\pending{State the approving institution, protocol identifier, consent or waiver, and
+the governance basis for each non-public dataset. For public datasets, cite the
+original ethics and data-use terms.}
+
+\section*{CRediT authorship contribution statement}
+
+\pending{Insert contributor names and roles after author approval.}
+
+\section*{Declaration of competing interest}
+
+\pending{Insert the authors' approved competing-interest statement.}
+
+\section*{Acknowledgements}
+
+\pending{Insert funding, grant identifiers, and non-author contributions.}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

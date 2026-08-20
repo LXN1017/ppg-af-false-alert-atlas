@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="526.548758pt" height="191.981029pt" viewBox="0 0 526.548758 191.981029" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-08-20T11:07:19.357328</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 191.981029 
+L 526.548758 191.981029 
+L 526.548758 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 19.536945 174.211556 
+L 173.748758 174.211556 
+L 173.748758 21.744953 
+L 19.536945 21.744953 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="text_1">
+     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="96.642851" y="183.307748" transform="rotate(-0 96.642851 183.307748)">AF event sensitivity</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2"/>
+   <g id="line2d_1">
+    <path d="M 19.536945 97.978255 
+L 173.748758 97.978255 
+" clip-path="url(#pe62180887d)" style="fill: none; stroke: #e9eef2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 96.642851 174.211556 
+L 96.642851 21.744953 
+" clip-path="url(#pe62180887d)" style="fill: none; stroke: #e9eef2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 19.536945 174.211556 
+L 19.536945 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 173.748758 174.211556 
+L 173.748758 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 19.536945 174.211556 
+L 173.748758 174.211556 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 19.536945 21.744953 
+L 173.748758 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #26323a" x="7.2" y="13.752246" transform="rotate(-0 7.2 13.752246)">a</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #b44c43" x="96.642851" y="90.641782" transform="rotate(-0 96.642851 90.641782)">AWAITING VERIFIED RESULT FILE</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 6.2px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #65727c" x="96.642851" y="111.780015" transform="rotate(-0 96.642851 111.780015)">No synthetic values are plotted</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="19.536945" y="15.744953" transform="rotate(-0 19.536945 15.744953)">Fixed-sensitivity operating points</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_7">
+    <path d="M 192.336945 174.211556 
+L 346.548758 174.211556 
+L 346.548758 21.744953 
+L 192.336945 21.744953 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="text_6">
+     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="269.442851" y="183.307748" transform="rotate(-0 269.442851 183.307748)">False alerts per 24 h</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4"/>
+   <g id="line2d_3">
+    <path d="M 192.336945 97.978255 
+L 346.548758 97.978255 
+" clip-path="url(#p51ed4abf0d)" style="fill: none; stroke: #e9eef2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 269.442851 174.211556 
+L 269.442851 21.744953 
+" clip-path="url(#p51ed4abf0d)" style="fill: none; stroke: #e9eef2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 192.336945 174.211556 
+L 192.336945 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 346.548758 174.211556 
+L 346.548758 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 192.336945 174.211556 
+L 346.548758 174.211556 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 192.336945 21.744953 
+L 346.548758 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #26323a" x="180" y="13.752246" transform="rotate(-0 180 13.752246)">b</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #b44c43" x="269.442851" y="90.641782" transform="rotate(-0 269.442851 90.641782)">AWAITING VERIFIED RESULT FILE</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 6.2px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #65727c" x="269.442851" y="111.780015" transform="rotate(-0 269.442851 111.780015)">No synthetic values are plotted</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="192.336945" y="15.744953" transform="rotate(-0 192.336945 15.744953)">False-alert burden</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_12">
+    <path d="M 365.136945 174.211556 
+L 519.348758 174.211556 
+L 519.348758 21.744953 
+L 365.136945 21.744953 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="text_11">
+     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="442.242851" y="183.307748" transform="rotate(-0 442.242851 183.307748)">Proportion</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6"/>
+   <g id="line2d_5">
+    <path d="M 365.136945 97.978255 
+L 519.348758 97.978255 
+" clip-path="url(#p66126de740)" style="fill: none; stroke: #e9eef2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 442.242851 174.211556 
+L 442.242851 21.744953 
+" clip-path="url(#p66126de740)" style="fill: none; stroke: #e9eef2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 365.136945 174.211556 
+L 365.136945 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 519.348758 174.211556 
+L 519.348758 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 365.136945 174.211556 
+L 519.348758 174.211556 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 365.136945 21.744953 
+L 519.348758 21.744953 
+" style="fill: none; stroke: #cbd3d9; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #26323a" x="352.8" y="13.752246" transform="rotate(-0 352.8 13.752246)">c</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #b44c43" x="442.242851" y="90.641782" transform="rotate(-0 442.242851 90.641782)">AWAITING VERIFIED RESULT FILE</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 6.2px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #65727c" x="442.242851" y="111.780015" transform="rotate(-0 442.242851 111.780015)">No synthetic values are plotted</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: start" x="365.136945" y="15.744953" transform="rotate(-0 365.136945 15.744953)">Safety and coverage</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe62180887d">
+   <rect x="19.536945" y="21.744953" width="154.211813" height="152.466603"/>
+  </clipPath>
+  <clipPath id="p51ed4abf0d">
+   <rect x="192.336945" y="21.744953" width="154.211813" height="152.466603"/>
+  </clipPath>
+  <clipPath id="p66126de740">
+   <rect x="365.136945" y="21.744953" width="154.211813" height="152.466603"/>
+  </clipPath>
+ </defs>
+</svg>
